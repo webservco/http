@@ -16,7 +16,7 @@ interface ServerParamsProcessorInterface
     /**
      * Returns the processed parameters from the server data.
      *
-     * @return array<string,array<int,string>|scalar|null>
+     * @return array<string,array<int,scalar|null>|scalar|null>
      */
     public function processParams(): array;
 

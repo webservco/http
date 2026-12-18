@@ -40,6 +40,8 @@ $serverRequest = $serverRequestFactory->createServerRequestFromServerData(
 
 `webservco/application-default` does this for you, with the hosts taken from `ALLOWED_HOSTS`.
 
+Server parameters can include flat lists such as `argv` and settings that `webservco/configuration` stores in `$_SERVER`. The parser keeps scalar types and nulls, including integers read from unquoted INI entries. It rejects nested lists and objects inside a list. Form, query and cookie arrays still require string values.
+
 ### Requests and responses
 
 ```php

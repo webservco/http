@@ -66,7 +66,7 @@ final class ServerRequest extends AbstractRequest implements ServerRequestInterf
     /**
      * Server.
      *
-     * @var array<string,array<int,string>|scalar|null>
+     * @var array<string,array<int,scalar|null>|scalar|null>
      */
     private array $serverParams;
 
@@ -192,7 +192,7 @@ final class ServerRequest extends AbstractRequest implements ServerRequestInterf
     /**
      * Retrieve server parameters.
      *
-     * @return array<string,array<int,string>|scalar|null>
+     * @return array<string,array<int,scalar|null>|scalar|null>
      */
     #[Override]
     public function getServerParams(): array

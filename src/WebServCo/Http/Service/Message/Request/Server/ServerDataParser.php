@@ -8,6 +8,8 @@ use InvalidArgumentException;
 use Override;
 use WebServCo\Http\Contract\Message\Request\Server\ServerDataParserInterface;
 
+use function array_map;
+use function array_values;
 use function assert;
 use function is_array;
 use function is_object;
@@ -67,7 +69,7 @@ final class ServerDataParser implements ServerDataParserInterface
      * @phpcs:disable SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax.DisallowedArrayTypeHintSyntax
      * @param mixed[] $serverParams
      * @phpcs:enable
-     * @return array<string,array<int,string>|scalar|null>
+     * @return array<string,array<int,scalar|null>|scalar|null>
      */
     #[Override]
     public function parseServerParams(array $serverParams): array
@@ -137,59 +139,25 @@ final class ServerDataParser implements ServerDataParserInterface
     }
 
     /**
-     * Parse server value of type array.
+     * Server data can include argv and flat lists of typed configuration values.
      *
-     * Currently only "args" server item is supported, hence the strict array<int,string> return.
-     *
-     * @return array<int,string>
+     * @return array<int,scalar|null>|scalar|null
      */
-    private function parseServerValueArray(mixed $data): array
+    private function parseServerValue(mixed $data): array|bool|int|float|string|null
     {
-        $result = [];
-
-        // Using mixed type and checking for array in order to avoid static analysis errors.
         if (!is_array($data)) {
-            throw new InvalidArgumentException('Invalid data type provided.');
+            return $this->parseServerScalar($data);
         }
 
-        foreach ($data as $item) {
-            if (!is_string($item)) {
-                throw new InvalidArgumentException('Invalid value type specified.');
-            }
-            $result[] = $item;
-        }
-
-        return $result;
+        return array_values(array_map($this->parseServerScalar(...), $data));
     }
 
-    /**
-     * Parse server value.
-     *
-     * @return array<int,string>|bool|int|float|string
-     */
-    private function parseServerValue(mixed $data): array|bool|int|float|string
+    private function parseServerScalar(mixed $value): bool|int|float|string|null
     {
-        if (is_array($data)) {
-            return $this->parseServerValueArray($data);
+        if ($value !== null && !is_scalar($value)) {
+            throw new InvalidArgumentException('Invalid value type specified.');
         }
 
-        if (is_scalar($data)) {
-            return $data;
-        }
-
-        /**
-         * Note: if need to support also "null" value, be aware that phan will raise an unsolvable error
-         * for method `parseServerParams` (null support needs to be implemented also there):
-         *
-         * PhanPartialTypeMismatchReturn Returning $parsedParams of type
-         * array{}|non-empty-array<string,?array<int,string>>|non-empty-array<string,?bool>
-         * |non-empty-array<string,?float>|non-empty-array<string,?int>|non-empty-array<string,?string>
-         * but parseServerParams() is declared to return
-         * array<string,array<int,string>>|array<string,bool>|array<string,float>|array<string,int>|array<string,null>
-         * |array<string,string>
-         * (non-empty-array<string,?array<int,string>> is incompatible)
-         */
-
-        throw new InvalidArgumentException('Invalid value type specified.');
+        return $value;
     }
 }

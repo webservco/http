@@ -38,7 +38,7 @@ interface ServerDataParserInterface
      * @phpcs:disable SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax.DisallowedArrayTypeHintSyntax
      * @param mixed[] $serverParams
      * @phpcs:enable
-     * @return array<string,array<int,string>|bool|int|float|string|null>
+     * @return array<string,array<int,scalar|null>|scalar|null>
      */
     public function parseServerParams(array $serverParams): array;
 }

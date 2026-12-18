@@ -79,4 +79,34 @@ final class ServerDataParserTest extends TestCase
 
         self::assertSame(self::FORM_DATA, $serverDataParser->parseCookieQueryParams(self::FORM_DATA));
     }
+
+    public function testServerParamsPreserveTypedConfigurationLists(): void
+    {
+        $parser = new ServerDataParser();
+        $params = [
+            'APP_IDS' => [42, '17'],
+            'APP_OPTIONAL' => null,
+            'APP_OPTIONS' => [true, false, 1.5, null],
+            'argv' => ['index.php', '1'],
+            'REQUEST_METHOD' => 'GET',
+        ];
+
+        self::assertSame($params, $parser->parseServerParams($params));
+    }
+
+    public function testServerParamsRejectNestedLists(): void
+    {
+        $parser = new ServerDataParser();
+        $this->expectException(InvalidArgumentException::class);
+
+        $parser->parseServerParams(['APP_IDS' => [[42]]]);
+    }
+
+    public function testServerParamsRejectObjectsInsideLists(): void
+    {
+        $parser = new ServerDataParser();
+        $this->expectException(InvalidArgumentException::class);
+
+        $parser->parseServerParams(['APP_IDS' => [new stdClass()]]);
+    }
 }

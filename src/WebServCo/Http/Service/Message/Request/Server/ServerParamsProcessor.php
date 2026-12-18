@@ -24,7 +24,7 @@ final class ServerParamsProcessor implements ServerParamsProcessorInterface
     /**
      * Server.
      *
-     * @var array<string,array<int,string>|scalar|null>
+     * @var array<string,array<int,scalar|null>|scalar|null>
      */
     private array $serverParams;
 
@@ -77,7 +77,7 @@ final class ServerParamsProcessor implements ServerParamsProcessorInterface
     /**
      * Returns the processed parameters from the server data.
      *
-     * @return array<string,array<int,string>|scalar|null>
+     * @return array<string,array<int,scalar|null>|scalar|null>
      */
     #[Override]
     public function processParams(): array

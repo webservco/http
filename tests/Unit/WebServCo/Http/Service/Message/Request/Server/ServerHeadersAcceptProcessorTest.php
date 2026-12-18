@@ -4,38 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\WebServCo\Http\Service\Message\Request\Server;
 
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Message\UriInterface;
-use WebServCo\Data\DataTransferObject\KeyValue\StringString;
-use WebServCo\Http\Factory\Message\Request\Server\ServerRequestFactory;
-use WebServCo\Http\Factory\Message\Stream\StreamFactory;
-use WebServCo\Http\Factory\Message\UploadedFileFactory;
-use WebServCo\Http\Factory\Message\UriFactory;
-use WebServCo\Http\Service\Message\AbstractMessage;
-use WebServCo\Http\Service\Message\Request\AbstractRequest;
-use WebServCo\Http\Service\Message\Request\Method\RequestMethodService;
-use WebServCo\Http\Service\Message\Request\Server\ServerDataParser;
 use WebServCo\Http\Service\Message\Request\Server\ServerHeadersAcceptService;
-use WebServCo\Http\Service\Message\Request\Server\ServerRequest;
-use WebServCo\Http\Service\Message\Stream\AbstractStream;
-use WebServCo\Http\Service\Message\UploadedFileParser;
-use WebServCo\Http\Service\Message\Uri;
 
-#[CoversClass(ServerHeadersAcceptService::class)]
-#[UsesClass(AbstractMessage::class)]
-#[UsesClass(AbstractRequest::class)]
-#[UsesClass(AbstractStream::class)]
-#[UsesClass(ServerDataParser::class)]
-#[UsesClass(ServerRequest::class)]
-#[UsesClass(ServerRequestFactory::class)]
-#[UsesClass(StreamFactory::class)]
-#[UsesClass(StringString::class)]
-#[UsesClass(Uri::class)]
-#[UsesClass(UploadedFileParser::class)]
-#[UsesClass(UriFactory::class)]
+use function array_keys;
+use function array_values;
+
+/** The Accept service is supplied by webservco/http-request-service, outside this package's coverage. */
+#[CoversNothing]
 final class ServerHeadersAcceptProcessorTest extends TestCase
 {
     private const string HTTP_ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,'
@@ -43,45 +21,24 @@ final class ServerHeadersAcceptProcessorTest extends TestCase
 
     public function testGetAcceptStringWorks(): void
     {
-        $serverRequest = $this->createServerRequest('foo', 'bar', ['HTTP_ACCEPT' => self::HTTP_ACCEPT]);
+        $serverRequest = $this->createMock(ServerRequestInterface::class);
+        $serverRequest->expects(self::once())->method('getHeader')->with('Accept')->willReturn([self::HTTP_ACCEPT]);
 
         $serverHeadersAcceptService = new ServerHeadersAcceptService();
 
-        self::assertEquals(self::HTTP_ACCEPT, $serverHeadersAcceptService->getAcceptHeaderValue($serverRequest));
+        self::assertSame(self::HTTP_ACCEPT, $serverHeadersAcceptService->getAcceptHeaderValue($serverRequest));
     }
 
     public function testGetAcceptHeaderValueWorks(): void
     {
         $serverHeadersAcceptService = new ServerHeadersAcceptService();
 
-        $expected = [
-            '0.8.1' => '*/*',
-            '0.9.4' => 'application/xml',
-            '1.2' => 'image/webp',
-            '1.3' => 'image/avif',
-            '1.5' => 'application/xhtml+xml',
-            '1.6' => 'text/html',
-        ];
-        self::assertEquals($expected, $serverHeadersAcceptService->parseAcceptList(self::HTTP_ACCEPT));
-    }
+        $items = $serverHeadersAcceptService->parseAcceptList(self::HTTP_ACCEPT);
 
-    /**
-     * @param array<string,string> $serverParams
-     */
-    private function createServerRequest(
-        string $method,
-        string|UriInterface $uri,
-        array $serverParams = [],
-    ): ServerRequestInterface {
-        $streamFactory = new StreamFactory();
-        $serverRequestFactory = new ServerRequestFactory(
-            $streamFactory,
-            new UploadedFileParser($streamFactory, new UploadedFileFactory()),
-            new RequestMethodService(),
-            new ServerDataParser(),
-            new UriFactory(),
+        self::assertSame(['1.6', '1.5', '1.3', '1.2', '0.9.4', '0.8.1'], array_keys($items));
+        self::assertSame(
+            ['text/html', 'application/xhtml+xml', 'image/avif', 'image/webp', 'application/xml', '*/*'],
+            array_values($items),
         );
-
-        return $serverRequestFactory->createServerRequest($method, $uri, $serverParams);
     }
 }
